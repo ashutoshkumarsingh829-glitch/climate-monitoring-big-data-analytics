@@ -1,0 +1,95 @@
+services:
+  namenode:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    container_name: climate-hadoop-namenode
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      HADOOP_HOME: /opt/hadoop
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      ENSURE_NAMENODE_DIR: /data/name/current
+    ports:
+      - "${HDFS_RPC_PORT:-8020}:8020"
+      - "${HDFS_WEB_PORT:-9870}:9870"
+    volumes:
+      - namenode-data:/data
+      - ../data:/climate/data:ro
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    networks:
+      - climate-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/hadoop/bin/hdfs dfs -ls / >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    platform: linux/amd64
+    container_name: climate-hadoop-datanode
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    environment:
+      HADOOP_HOME: /opt/hadoop
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      WAITFOR: namenode:8020
+      WAITFOR_TIMEOUT: "120"
+    ports:
+      - "${HDFS_DATANODE_TRANSFER_PORT:-9866}:9866"
+      - "${HDFS_DATANODE_PORT:-9864}:9864"
+    volumes:
+      - datanode-data:/data
+      - ./hadoop-conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    networks:
+      - climate-network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/hadoop/bin/hdfs dfsadmin -report 2>/dev/null | grep -q 'Live datanodes (1)'",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  spark:
+    image: apache/spark:3.5.5
+    container_name: climate-spark
+    working_dir: /opt/spark/work-dir/project
+    command: ["sleep", "infinity"]
+    environment:
+      HADOOP_USER_NAME: hadoop
+      HDFS_USER: hadoop
+      HDFS_NAMENODE_RPC_URL: hdfs://namenode:8020
+      PYTHONPATH: /opt/spark/work-dir/project
+    volumes:
+      - ../:/opt/spark/work-dir/project:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+    networks:
+      - climate-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/spark/bin/spark-submit --version >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  climate-network:
+    name: climate-bigdata-network
+
+volumes:
+  namenode-data:
+  datanode-data:

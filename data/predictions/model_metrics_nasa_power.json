@@ -1,0 +1,75 @@
+{
+  "mae": 2.513084367988615,
+  "rmse": 7.469160551284291,
+  "r2": 0.4130210798638273,
+  "baseline_mae": 2.881365740740741,
+  "baseline_rmse": 11.025593762880712,
+  "baseline_r2": -0.27903635559775486,
+  "cross_validation_mae": 6.87472701077183,
+  "baseline_cross_validation_mae": 6.654736111111111,
+  "cross_validation_candidate_mae": {
+    "random_forest_absolute_error": 7.370515972222224,
+    "extra_trees_absolute_error": 6.894129108796296,
+    "gradient_boosting_absolute_error": 7.816525406699876,
+    "gradient_boosting_huber": 6.87472701077183
+  },
+  "cross_validation_folds": {
+    "random_forest_absolute_error": [
+      7.008972685185185,
+      11.687741898148152,
+      5.506957175925925,
+      5.27839212962963
+    ],
+    "extra_trees_absolute_error": [
+      6.490629861111111,
+      9.337344907407406,
+      6.053081018518517,
+      5.695460648148148
+    ],
+    "gradient_boosting_absolute_error": [
+      10.725722222222222,
+      9.282851642226495,
+      5.360656875171356,
+      5.896870887179433
+    ],
+    "gradient_boosting_huber": [
+      6.886539178118665,
+      9.892096092423403,
+      5.2177497760128935,
+      5.502522996532354
+    ]
+  },
+  "validated_cv_improvement_over_baseline": false,
+  "holdout_mae_improvement_over_baseline": true,
+  "selected_candidate": "gradient_boosting_huber",
+  "training_rows": 1722,
+  "testing_rows": 432,
+  "training_date_range": [
+    "2024-01-08",
+    "2024-10-20"
+  ],
+  "testing_date_range": [
+    "2024-10-21",
+    "2024-12-31"
+  ],
+  "evaluation": "Candidate selected by mean MAE across expanding-window chronological folds within the training partition; evaluated once on the later untouched chronological holdout. Same-day observed weather and previous rainfall are inputs, so this is an observation-based estimate, not an advance forecast.",
+  "feature_columns": [
+    "city",
+    "temperature",
+    "humidity",
+    "wind_speed",
+    "rainfall_lag_1",
+    "rainfall_lag_2",
+    "rainfall_lag_3",
+    "rainfall_lag_7",
+    "rainfall_prev7_mean",
+    "rainfall_prev7_median",
+    "month",
+    "day_of_year",
+    "season_sin",
+    "season_cos"
+  ],
+  "source_counts": {
+    "NASA_POWER_API": 2196
+  }
+}
